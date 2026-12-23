@@ -1,0 +1,539 @@
+@if (authView() === 'pos') {
+<div class="app-shell">
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/><path d="M12 13h.01"/></symbol>
+    <symbol id="icon-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3 7 4.5 9 3l3 1.5L15 3l2 1.5L19 3v18l-2-1.5-2 1.5-3-1.5L9 21l-2-1.5L5 21z"/><path d="M8 9h8M8 13h8M8 17h5"/></symbol>
+    <symbol id="icon-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+    <symbol id="icon-transfer" viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/><path d="M19 7v4M5 13v4"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 5M4 12l2 5a7 7 0 0 0 12-2"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></symbol>
+  </svg>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Ferretería Central">
+      <span class="brand-mark">FC</span>
+      <span><strong>Ferretería</strong><small>CONTROL DE MOSTRADOR</small></span>
+    </a>
+
+    <div class="store-label">OPERACIÓN</div>
+    <nav aria-label="Navegación principal">
+      <button class="nav-item" aria-label="Inicio" (click)="backToDashboard()">
+        <svg class="icon nav-icon" aria-hidden="true"><use href="#icon-home" /></svg><span>Inicio</span>
+      </button>
+      <button class="nav-item" aria-label="Punto de venta" [class.active]="screen() === 'pos'" (click)="changeScreen('pos')">
+        <svg class="icon nav-icon" aria-hidden="true"><use href="#icon-cart" /></svg><span>Punto de venta</span><kbd>F12</kbd>
+      </button>
+      <button class="nav-item" aria-label="Inventario" [class.active]="screen() === 'inventory'" (click)="changeScreen('inventory')">
+        <svg class="icon nav-icon" aria-hidden="true"><use href="#icon-box" /></svg><span>Inventario</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-promo">
+      <img src="/assets/toolbox-neon.png" alt="Caja de herramientas y casco de seguridad" />
+      <strong>Tu ferretería,<br>más eficiente</strong>
+      <span class="promo-line"></span>
+    </div>
+
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span>
+      <span><strong>Terminal activa</strong><small>{{ cashier }} · Sucursal principal</small></span>
+      <span class="more">···</span>
+    </div>
+    <div class="admin-card">
+      <span class="admin-avatar">A</span>
+      <span><strong>Administrador</strong><small>Sesión de demostración</small></span>
+      <span class="admin-arrow">›</span>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="breadcrumb"><svg class="icon home-icon" aria-hidden="true"><use href="#icon-home" /></svg><span class="crumb-chevron">›</span><span>Operación</span><span class="crumb-chevron">›</span><strong>{{ screen() === 'pos' ? 'Punto de venta' : 'Inventario' }}</strong></div>
+      <div class="topbar-right">
+        <span class="connection-pill" [class.offline]="connectionState() === 'disconnected'"><span class="status-dot"></span>{{ connectionState() === 'checking' ? 'Conectando' : connectionState() === 'connected' ? 'Sistema en línea' : 'Sin conexión' }}</span>
+        <span class="today">Tienda abierta</span><span class="avatar">C1</span>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-heading">
+        <div>
+          <div class="heading-row">
+            <span class="heading-icon"><svg class="icon" aria-hidden="true"><use [attr.href]="screen() === 'pos' ? '#icon-cart' : '#icon-box'" /></svg></span>
+            <div><div class="eyebrow">{{ screen() === 'pos' ? 'VENTA DE MOSTRADOR' : 'CONTROL DE EXISTENCIAS' }}</div>
+            <h1>{{ screen() === 'pos' ? 'Punto de venta' : 'Inventario' }}</h1></div>
+          </div>
+          <p>{{ screen() === 'pos' ? 'Busca productos y arma el pedido del cliente.' : 'Consulta existencias y registra ajustes con su motivo.' }}</p>
+        </div>
+        <div class="date-pill"><svg class="icon calendar-icon" aria-hidden="true"><use href="#icon-calendar" /></svg> {{ today | date:'EEEE, d MMMM' }}</div>
+      </div>
+
+      @if (connectionState() === 'disconnected') {
+        <div class="connection-alert" role="alert">
+          <span class="connection-warning">!</span>
+          <span><strong>No fue posible conectar con el servidor</strong><small>Revisa la conexión e inténtalo de nuevo.</small></span>
+          <button (click)="retryConnection()"><svg class="icon" aria-hidden="true"><use href="#icon-refresh" /></svg> Reintentar</button>
+        </div>
+      }
+      @if (message()) {
+        <div class="alert success" role="status">{{ message() }}</div>
+      }
+      @if (error() && connectionState() !== 'disconnected') {
+        <div class="alert failure" role="alert">{{ error() }}</div>
+      }
+
+      @if (screen() === 'pos') {
+        <div class="pos-layout">
+          <section class="catalog-panel">
+            <div class="panel-heading">
+              <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-box" /></svg></span><div><h2>Catálogo</h2><span>{{ products().length }} productos encontrados</span></div></div>
+              <button class="new-product-button" (click)="showProductForm.set(!showProductForm())"><span>+</span> Producto</button>
+              <span class="keyboard-hint"><kbd>F2</kbd> Buscar</span>
+            </div>
+            @if (showProductForm()) {
+              <form class="product-create-form" (ngSubmit)="createProduct()">
+                <div class="form-row">
+                  <label>SKU
+                    <input name="sku" type="text" required maxlength="64" [(ngModel)]="newProduct.sku">
+                  </label>
+                  <label>Nombre
+                    <input name="name" type="text" required maxlength="200" [(ngModel)]="newProduct.name">
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Categoría
+                    <select name="category" required [(ngModel)]="newProduct.category">
+                      @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+                    </select>
+                  </label>
+                  <label>Marca
+                    <input name="brand" type="text" maxlength="100" [(ngModel)]="newProduct.brand">
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Código de barras
+                    <input name="barcode" type="text" maxlength="64" [(ngModel)]="newProduct.barcode">
+                  </label>
+                  <label>Ubicación
+                    <input name="location" type="text" maxlength="200" placeholder="Pasillo / anaquel" [(ngModel)]="newProduct.location">
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Unidad base de venta
+                    <input name="baseUnit" type="text" required maxlength="20" [(ngModel)]="newProduct.baseUnit">
+                  </label>
+                  <label>Unidad de compra
+                    <input name="purchaseUnit" type="text" required maxlength="20" [(ngModel)]="newProduct.purchaseUnit">
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Factor compra → base
+                    <input name="purchaseConversion" type="number" min="0.001" step="0.001" required [(ngModel)]="newProduct.purchaseConversion">
+                  </label>
+                  <label>IVA
+                    <select name="taxRate" [(ngModel)]="newProduct.taxRate"><option [ngValue]="0.16">16%</option><option [ngValue]="0">0%</option></select>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Precio público
+                    <input name="retailPrice" type="number" min="0" step="0.01" required [(ngModel)]="newProduct.retailPrice">
+                  </label>
+                  <label>Precio mayoreo
+                    <input name="wholesalePrice" type="number" min="0" step="0.01" required [(ngModel)]="newProduct.wholesalePrice">
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Umbral de mayoreo (0 = desactivado)
+                    <input name="wholesaleThreshold" type="number" min="0" step="0.001" [(ngModel)]="newProduct.wholesaleThreshold">
+                  </label>
+                  <label>Stock mínimo
+                    <input name="minimumStock" type="number" min="0" step="0.001" [(ngModel)]="newProduct.minimumStock">
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>Stock máximo
+                    <input name="maximumStock" type="number" min="0" step="0.001" [(ngModel)]="newProduct.maximumStock">
+                  </label>
+                  <label>Código de proveedor
+                    <input name="supplierCode" type="text" maxlength="64" [(ngModel)]="newProduct.supplierCode">
+                  </label>
+                </div>
+                <div class="product-form-actions">
+                  <button type="button" class="text-button" (click)="showProductForm.set(false)">Cancelar</button>
+                  <button type="submit" class="primary-button" [disabled]="submitting()">Crear producto</button>
+                </div>
+              </form>
+            }
+            <label class="search-box">
+              <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search" /></svg>
+              <input id="product-search" type="search" [value]="query()" (input)="onSearchInput($any($event.target).value)" (keydown.enter)="quickAdd($event)" placeholder="Busca por nombre, SKU o código de barras..." autocomplete="off">
+              <kbd>F2</kbd>
+            </label>
+
+            <div class="product-list">
+              @for (product of products(); track product.id) {
+                <button class="product-card" [disabled]="product.stock <= 0" (click)="addProduct(product)">
+                  <span class="product-symbol">{{ product.name.charAt(0).toUpperCase() }}</span>
+                  <span class="product-copy">
+                    <strong>{{ product.name }}</strong>
+                    <small>{{ product.sku }} · {{ product.category }}@if (product.brand) { · {{ product.brand }} }</small>
+                    @if (product.location) { <small class="location">⌖ {{ product.location }}</small> }
+                  </span>
+                  <span class="product-price">
+                    <strong>{{ product.retailPrice | currency:'MXN':'symbol-narrow' }}</strong>
+                    <small [class.low-stock]="product.stock <= product.minimumStock">{{ product.stock | number:'1.0-3' }} {{ product.baseUnit }}</small>
+                  </span>
+                  <span class="add-icon">+</span>
+                </button>
+              } @empty {
+                <div class="empty-state">
+                  @if (loading()) { <span class="spinner"></span><p>Buscando productos...</p> }
+                  @else {
+                    <img src="/assets/cart-add-neon.png" alt="" class="empty-illustration">
+                    <p>No se encontraron productos</p><small>Prueba con otro nombre o código.</small>
+                    <button class="empty-action" (click)="showProductForm.set(true)"><svg class="icon" aria-hidden="true"><use href="#icon-search" /></svg> Agregar primer producto</button>
+                  }
+                </div>
+              }
+            </div>
+            <div class="catalog-footer"><span><span class="green-dot"></span> Precios e inventario actualizados</span><button (click)="retryConnection()"><svg class="icon" aria-hidden="true"><use href="#icon-refresh" /></svg> Actualizar</button></div>
+          </section>
+
+          <section class="checkout-panel">
+            <div class="checkout-heading">
+              <div class="section-title"><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-receipt" /></svg></span><div><h2>Venta actual</h2><span>{{ cart().length }} {{ cart().length === 1 ? 'artículo' : 'artículos' }}</span></div></div>
+              @if (cart().length) { <button class="text-button clear-button" (click)="cart.set([])"><svg class="icon" aria-hidden="true"><use href="#icon-trash" /></svg> Limpiar</button> }
+            </div>
+
+            <div class="cart-list">
+              @for (line of cart(); track line.product.id) {
+                <div class="cart-line">
+                  <div class="line-top">
+                    <div><strong>{{ line.product.name }}</strong><small>{{ line.product.sku }} · {{ priceFor(line) | currency:'MXN':'symbol-narrow' }} / {{ line.product.baseUnit }}</small></div>
+                    <button class="remove-button" aria-label="Quitar producto" (click)="removeProduct(line.product.id)">×</button>
+                  </div>
+                  <div class="line-bottom">
+                    <div class="quantity-control">
+                      <button aria-label="Disminuir cantidad" (click)="setQuantity(line.product.id, line.quantity - 1)">−</button>
+                      <input type="number" min="0.001" step="0.001" [value]="line.quantity" [attr.aria-label]="'Cantidad de ' + line.product.name" (change)="setQuantity(line.product.id, +$any($event.target).value)">
+                      <button aria-label="Aumentar cantidad" (click)="setQuantity(line.product.id, line.quantity + 1)">+</button>
+                    </div>
+                    <strong>{{ priceFor(line) * line.quantity | currency:'MXN':'symbol-narrow' }}</strong>
+                  </div>
+                  @if (line.product.wholesaleThreshold > 0 && line.quantity >= line.product.wholesaleThreshold) {
+                    <span class="wholesale-tag">Precio mayoreo aplicado</span>
+                  }
+                </div>
+              } @empty {
+                <div class="cart-empty"><img src="/assets/receipt-success-neon.png" alt="" class="receipt-illustration"><strong>Tu venta está vacía</strong><small>Agrega productos desde el catálogo.</small></div>
+              }
+            </div>
+
+            <div class="checkout-bottom">
+              <div class="payment-title">Método de pago</div>
+              <div class="payment-options">
+                @for (method of paymentMethods; track method) {
+                  <button [class.selected]="paymentMethod() === method" (click)="paymentMethod.set(method)">
+                    <svg class="icon" aria-hidden="true"><use [attr.href]="method === 'Efectivo' ? '#icon-receipt' : method === 'Tarjeta' ? '#icon-card' : '#icon-transfer'" /></svg>{{ method }}
+                  </button>
+                }
+              </div>
+              @if (paymentMethod() === 'Efectivo') {
+                <label class="cash-field">Efectivo recibido
+                  <span><b>$</b><input type="number" min="0" step="0.01" [ngModel]="cashReceived()" (ngModelChange)="cashReceived.set($event)" placeholder="0.00"></span>
+                </label>
+              }
+              <div class="totals">
+                <div><span>Subtotal</span><span>{{ subtotal | currency:'MXN':'symbol-narrow' }}</span></div>
+                <div><span>IVA</span><span>{{ tax | currency:'MXN':'symbol-narrow' }}</span></div>
+                <div class="grand-total"><strong><svg class="icon tag-icon" aria-hidden="true"><use href="#icon-check" /></svg> Total</strong><strong>{{ total | currency:'MXN':'symbol-narrow' }}</strong></div>
+                @if (paymentMethod() === 'Efectivo' && (cashReceived() ?? 0) >= total && total > 0) {
+                  <div class="change-row"><span>Cambio</span><strong>{{ (cashReceived() ?? 0) - total | currency:'MXN':'symbol-narrow' }}</strong></div>
+                }
+              </div>
+              <button class="charge-button" [disabled]="cart().length === 0 || submitting()" (click)="submitSale()">
+                @if (submitting()) { <span class="spinner light"></span> Procesando... }
+                @else { <svg class="icon" aria-hidden="true"><use href="#icon-cart" /></svg> Cobrar {{ total | currency:'MXN':'symbol-narrow' }} <kbd>F12</kbd> }
+              </button>
+              <div class="secure-note"><svg class="icon" aria-hidden="true"><use href="#icon-check" /></svg> Inventario actualizado al confirmar el pago</div>
+            </div>
+          </section>
+        </div>
+      } @else {
+        <div class="inventory-layout">
+          <section class="panel adjustment-panel">
+            <div class="panel-heading">
+              <div><h2>{{ inventoryAction() === 'receipt' ? 'Recepción de compra' : 'Ajuste de inventario' }}</h2><span>{{ inventoryAction() === 'receipt' ? 'Convierte la unidad de compra a la unidad base automáticamente' : 'Registra entradas o salidas justificadas' }}</span></div>
+            </div>
+            <div class="inventory-modes">
+              <button [class.selected]="inventoryAction() === 'adjustment'" (click)="inventoryAction.set('adjustment')">Ajuste manual</button>
+              <button [class.selected]="inventoryAction() === 'receipt'" (click)="inventoryAction.set('receipt')">Recibir compra</button>
+            </div>
+            <div class="adjustment-form">
+              <label>Producto
+                <select [ngModel]="selectedProductId()" (ngModelChange)="selectedProductId.set($event)">
+                  <option value="">Selecciona un producto</option>
+                  @for (product of products(); track product.id) {
+                    <option [value]="product.id">{{ product.sku }} — {{ product.name }} ({{ product.stock }} {{ product.baseUnit }})</option>
+                  }
+                </select>
+              </label>
+              @if (inventoryAction() === 'receipt') {
+                @if (selectedProduct(); as product) {
+                  <div class="conversion-note">1 {{ product.purchaseUnit }} = {{ product.purchaseConversion | number:'1.0-3' }} {{ product.baseUnit }}</div>
+                }
+                <div class="form-row">
+                  <label>Cantidad recibida ({{ selectedProduct()?.purchaseUnit || 'unidad de compra' }})
+                    <input type="number" min="0.001" step="0.001" [ngModel]="purchaseQuantity()" (ngModelChange)="purchaseQuantity.set($event)" placeholder="Ej. 1 caja">
+                  </label>
+                  <label>Costo por {{ selectedProduct()?.purchaseUnit || 'unidad de compra' }}
+                    <input type="number" min="0" step="0.01" [ngModel]="purchaseUnitCost()" (ngModelChange)="purchaseUnitCost.set($event)" placeholder="$ 0.00">
+                  </label>
+                </div>
+                <label>Factura de proveedor / referencia
+                  <input type="text" maxlength="200" [ngModel]="purchaseReference()" (ngModelChange)="purchaseReference.set($event)" placeholder="Folio de factura o recepción">
+                </label>
+                <button class="primary-button" [disabled]="submitting()" (click)="submitReceipt()">Registrar recepción</button>
+              } @else {
+                <div class="form-row">
+                  <label>Cantidad (+ entrada / − salida)
+                    <input type="number" step="0.001" [ngModel]="adjustmentQuantity()" (ngModelChange)="adjustmentQuantity.set($event)" placeholder="Ej. 12 o -2.5">
+                  </label>
+                  <label>Costo unitario (opcional)
+                    <input type="number" min="0" step="0.01" [ngModel]="adjustmentCost()" (ngModelChange)="adjustmentCost.set($event)" placeholder="$ 0.00">
+                  </label>
+                </div>
+                <label>Motivo del ajuste
+                  <input type="text" maxlength="200" [ngModel]="adjustmentReason()" (ngModelChange)="adjustmentReason.set($event)" placeholder="Conteo físico, merma, recepción inicial...">
+                </label>
+                <button class="primary-button" [disabled]="submitting()" (click)="submitAdjustment()">Registrar ajuste</button>
+              }
+            </div>
+          </section>
+
+          <section class="panel movement-panel" id="movement-history">
+            <div class="panel-heading"><div><h2>Kardex reciente</h2><span>Movimientos registrados: {{ movements().length }}</span></div><button class="text-button" (click)="loadMovements()">Actualizar</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Producto</th><th>Movimiento</th><th>Cantidad</th><th>Existencia</th><th>Referencia / usuario</th><th>Fecha</th></tr></thead>
+                <tbody>
+                  @for (movement of movements(); track movement.id) {
+                    <tr>
+                      <td><strong>{{ movement.productName }}</strong><small>{{ movement.sku }}</small></td>
+                      <td><span class="movement-tag" [ngClass]="movement.quantity > 0 ? 'in' : 'out'">{{ movement.type }}</span></td>
+                      <td [class.negative]="movement.quantity < 0">{{ movement.quantity > 0 ? '+' : '' }}{{ movement.quantity | number:'1.0-3' }}</td>
+                      <td>{{ movement.previousStock | number:'1.0-3' }} → {{ movement.newStock | number:'1.0-3' }}</td>
+                      <td>{{ movement.documentReference }}<small>{{ movement.user }}</small></td>
+                      <td>{{ movement.occurredAt | date:'short' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="table-empty">{{ loading() ? 'Cargando movimientos...' : 'Aún no hay movimientos registrados.' }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+      <footer class="page-footer"><span>Ferretería Central</span><span>ERP · Inventario y ventas</span></footer>
+    </div>
+  </main>
+</div>
+} @else if (authView() === 'home') {
+<main class="home-dashboard">
+  <div class="workshop-particles" aria-hidden="true">
+    <span class="workshop-particle particle-hammer"><svg viewBox="0 0 40 40"><path d="m9 8 7-5 9 9-5 7-3-3-9 10-5-5 10-9-4-4Zm10 12 12 12m-5-1 5 5 5-5-5-5Z"></path></svg></span>
+    <span class="workshop-particle particle-nut"><svg viewBox="0 0 40 40"><path d="m20 3 14 8v17l-14 8-14-8V11l14-8Z"></path><circle cx="20" cy="19.5" r="7"></circle></svg></span>
+    <span class="workshop-particle particle-screw"><svg viewBox="0 0 40 40"><path d="m9 31 20-20m-24 5 9 9m2-15 9 9m2-15 9 9M7 34l-2 2m28-28 2-2"></path></svg></span>
+    <span class="workshop-particle particle-washer"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"></circle><circle cx="20" cy="20" r="7"></circle></svg></span>
+    <span class="workshop-particle particle-wrench"><svg viewBox="0 0 40 40"><path d="M24 6a11 11 0 0 0-13 13L4 26a5 5 0 0 0 7 7l7-7A11 11 0 0 0 31 13l-7 7-7-7 7-7Z"></path></svg></span>
+    <span class="workshop-particle particle-nut-alt"><svg viewBox="0 0 40 40"><path d="m20 3 14 8v17l-14 8-14-8V11l14-8Z"></path><circle cx="20" cy="19.5" r="7"></circle></svg></span>
+    <span class="workshop-particle particle-bolt"><svg viewBox="0 0 40 40"><path d="M23 3 9 22h9l-2 15 15-22h-9l1-12Z"></path></svg></span>
+    <span class="workshop-particle particle-washer-alt"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"></circle><circle cx="20" cy="20" r="7"></circle></svg></span>
+    <span class="workshop-particle particle-screw-alt"><svg viewBox="0 0 40 40"><path d="m9 31 20-20m-24 5 9 9m2-15 9 9m2-15 9 9M7 34l-2 2m28-28 2-2"></path></svg></span>
+  </div>
+  <header class="home-header">
+    <a class="home-brand" href="#" aria-label="Ferretería Central">
+      <span class="brand-mark helmet-brand-mark"><img src="/assets/helmet-logo.svg" alt=""></span>
+      <span><strong>Ferretería Central</strong><small>INVENTARIO · VENTAS · CONTROL</small></span>
+    </a>
+    <div class="home-header-actions">
+      <span class="preview-badge"><span></span> VISTA PREVIA</span>
+      <button class="dashboard-exit" type="button" (click)="exitDemo()">Volver al acceso <span>↗</span></button>
+    </div>
+  </header>
+
+  <section class="home-content">
+    <div class="home-heading">
+      <div>
+        <span class="home-kicker">FERRETERÍA CENTRAL <i></i> CENTRO DE OPERACIONES</span>
+        <h1>Todo para tu ferretería</h1>
+        <p>Explora las herramientas de venta e inventario y entra directo a trabajar.</p>
+      </div>
+      <div class="home-module-count"><strong>{{ visibleDashboardOptions().length | number:'2.0' }}</strong><span>módulos disponibles</span></div>
+    </div>
+
+    <div class="module-toolbar">
+      <nav class="module-categories" aria-label="Filtrar módulos">
+        @for (category of dashboardCategories; track category) {
+          <button type="button" [attr.data-category]="category" [class.selected]="dashboardCategory() === category" (click)="dashboardCategory.set(category)">{{ category }}</button>
+        }
+      </nav>
+      <span class="module-result-count">Accesos de operación <i></i> {{ visibleDashboardOptions().length }} disponibles</span>
+    </div>
+
+    <div class="module-grid" aria-label="Módulos disponibles">
+      @for (option of visibleDashboardOptions(); track option.action) {
+        <button class="module-card" [attr.data-module]="option.action" type="button" (click)="openModule(option.action)">
+          <span class="module-art">
+            <img [src]="'/assets/' + option.art" alt="" aria-hidden="true">
+            <span class="module-category">{{ option.category }}</span>
+            <span class="module-count">{{ option.number }}</span>
+            <span class="module-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" [class.module-icon-cube]="option.icon === 'products'">
+                @switch (option.icon) {
+                  @case ('sales') {
+                    <path d="M3.5 4h2l2.2 10.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 8H6"></path>
+                    <circle cx="10" cy="19.5" r="1.5"></circle><circle cx="18" cy="19.5" r="1.5"></circle>
+                  }
+                  @case ('products') {
+                    <path class="cube-body" d="M12 2.8 21 8v9l-9 5-9-5V8l9-5.2Z"></path>
+                    <path class="cube-seam" d="m3 8 9 5 9-5m-9 5v9"></path>
+                  }
+                  @case ('stock') {
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 16l9 5 9-5"></path>
+                  }
+                  @case ('receipt') {
+                    <path d="m5 3 2 1.5L9 3l3 1.5L15 3l2 1.5L19 3v18l-2-1.5-2 1.5-3-1.5L9 21l-2-1.5L5 21V3Z"></path>
+                    <path d="M8 9h8M8 13h8M8 17h4"></path>
+                  }
+                  @case ('adjustment') {
+                    <path d="M4 6h16M4 12h16M4 18h16"></path><circle cx="9" cy="6" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="7" cy="18" r="2"></circle>
+                  }
+                  @case ('history') {
+                    <path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"></path><path d="M3 3v5h5m4-1v5l3 2"></path>
+                  }
+                }
+              </svg>
+            </span>
+          </span>
+          <span class="module-copy">
+            <strong>{{ option.title }}</strong>
+            <small>{{ option.description }}</small>
+            <span class="module-action"><span>ABRIR MÓDULO</span><span class="module-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span></span>
+          </span>
+        </button>
+      }
+    </div>
+
+    <p class="home-disclaimer"><span class="status-dot"></span> Vista de demostración. El acceso con usuario y contraseña aún no está conectado.</p>
+  </section>
+  <footer class="home-footer"><span>© 2026 Ferretería Central</span><span>ERP · Operación de mostrador</span></footer>
+</main>
+} @else {
+<main class="auth-shell" [class.register-mode]="authView() === 'register'" [class.login-mode]="authView() === 'login'">
+  <section class="auth-brand-panel">
+    <a class="auth-brand" href="#" aria-label="Ferretería Central">
+      <span class="brand-mark helmet-brand-mark"><img src="/assets/helmet-logo.svg" alt=""></span>
+      <span><strong>Ferretería</strong><small>CONTROL DE MOSTRADOR</small></span>
+    </a>
+    <div class="auth-hero">
+      <img class="auth-hero-illustration" src="/assets/toolbox-neon.png" alt="Caja de herramientas, casco y herramientas con iluminación verde">
+      <span class="auth-kicker">INVENTARIO · VENTAS · CONTROL</span>
+      <h2>Todo para tu ferretería.<br>En un solo lugar.</h2>
+      <p>Controla inventario y ventas con herramientas diseñadas para el trabajo de mostrador.</p>
+      <div class="auth-dots"><span class="selected"></span><span></span><span></span></div>
+    </div>
+    <span class="auth-brand-footer">FERRETERÍA CENTRAL <i></i> PLATAFORMA DE OPERACIÓN</span>
+  </section>
+
+  <section class="auth-form-panel">
+    <div class="auth-top-link">
+      <button class="auth-home-link" type="button" (click)="enterDemo()"><span>←</span> Inicio</button>
+      @if (authView() === 'register') {
+        <span>¿Ya tienes una cuenta?</span>
+        <button type="button" (click)="openAuthView('login')">Iniciar sesión <span>→</span></button>
+      }
+    </div>
+
+    <div class="auth-card">
+      <a class="auth-brand mobile-brand" href="#" aria-label="Ferretería Central">
+        <span class="brand-mark helmet-brand-mark"><img src="/assets/helmet-logo.svg" alt=""></span>
+        <span><strong>Ferretería</strong><small>CONTROL DE MOSTRADOR</small></span>
+      </a>
+      <div class="auth-form-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      @if (authView() === 'login') {
+        <div class="auth-eyebrow">FERRETERÍA CENTRAL</div>
+        <h1>Inicia sesión</h1>
+        <p class="auth-intro">Conéctate para continuar con tu jornada.</p>
+        <div class="auth-divider"><span></span> ACCESO CON CORREO <span></span></div>
+        <form class="auth-form" (ngSubmit)="submitLogin()">
+          <label for="login-email">Correo electrónico</label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <input id="login-email" name="loginEmail" type="email" autocomplete="username" required [(ngModel)]="loginEmail" placeholder="nombre@ferreteria.com">
+          </div>
+          <div class="auth-label-row"><label for="login-password">Contraseña</label><button type="button" (click)="authNotice.set('Contacta al administrador para recuperar el acceso.')">¿Olvidaste tu contraseña?</button></div>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+            <input id="login-password" name="loginPassword" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" required [(ngModel)]="loginPassword" (keydown)="updateCapsLock($event)" placeholder="Ingresa tu contraseña">
+            <button class="password-toggle" type="button" [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="showPassword.update(value => !value)">
+              @if (showPassword()) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.5 4 10 7-.5 1-1.2 2-2.1 2.9M6.2 6.2C3.9 7.7 2.5 10 2 12c1.5 3 5 7 10 7 1.2 0 2.3-.2 3.3-.6"/></svg> }
+              @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> }
+            </button>
+          </div>
+          @if (capsLockOn()) { <div class="caps-lock-hint" role="status">Bloq Mayús está activado.</div> }
+          <label class="remember-email"><input type="checkbox" [ngModel]="rememberEmail()" (ngModelChange)="rememberEmail.set($event)" name="rememberEmail"><span>Recordar mi correo en este dispositivo</span></label>
+          @if (authNotice()) { <div class="auth-notice" role="status">{{ authNotice() }}</div> }
+          <button class="auth-submit" type="submit">Iniciar sesión <span>→</span></button>
+        </form>
+        <div class="auth-login-bottom">
+          <span>¿Aún no tienes acceso?</span>
+          <button type="button" (click)="openAuthView('register')">Solicitar registro <span>→</span></button>
+        </div>
+        <p class="auth-safe-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> Nunca guardamos tu contraseña.</p>
+        <button class="demo-link" type="button" (click)="enterDemo()">Explorar la demostración <span>→</span></button>
+      } @else {
+        <div class="auth-eyebrow">ACCESO A TU SUCURSAL</div>
+        <h1>Solicita tu cuenta</h1>
+        <p class="auth-intro">Completa tus datos. El administrador debe habilitar el acceso.</p>
+        <form class="auth-form register-form" (ngSubmit)="submitRegistration()">
+          <label for="register-name">Nombre completo</label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <input id="register-name" name="registrationName" type="text" autocomplete="name" required maxlength="100" [(ngModel)]="registrationName" placeholder="Tu nombre">
+          </div>
+          <label for="register-email">Correo electrónico</label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+            <input id="register-email" name="registrationEmail" type="email" autocomplete="email" required [(ngModel)]="registrationEmail" placeholder="nombre@ferreteria.com">
+          </div>
+          <label for="register-password">Contraseña <span class="field-hint">Mínimo 8 caracteres</span></label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+            <input id="register-password" name="registrationPassword" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" required minlength="8" [(ngModel)]="registrationPassword" placeholder="Crea una contraseña">
+            <button class="password-toggle" type="button" [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="showPassword.update(value => !value)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <label for="register-password-confirm">Confirmar contraseña</label>
+          <div class="auth-input">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>
+            <input id="register-password-confirm" name="registrationPasswordConfirmation" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" required minlength="8" [(ngModel)]="registrationPasswordConfirmation" placeholder="Repite tu contraseña">
+          </div>
+          @if (authNotice()) { <div class="auth-notice" role="status">{{ authNotice() }}</div> }
+          <button class="auth-submit" type="submit">Solicitar registro <span>→</span></button>
+        </form>
+        <p class="register-footnote">El administrador revisará y habilitará las nuevas cuentas.</p>
+      }
+    </div>
+    <div class="auth-footer"><span>© 2026 Ferretería Central</span><span>Ayuda <i></i> Privacidad</span></div>
+  </section>
+</main>
+}
