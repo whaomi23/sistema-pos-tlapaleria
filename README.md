@@ -10,13 +10,25 @@ Sistema ERP y punto de venta para tlapalerías. Este MVP integra catálogo, vent
 
 ## Capturas de pantalla
 
-### Acceso
+### Inicio de sesión
 
 ![Pantalla de inicio de sesión](screenshots/login.png)
 
-### Panel de módulos
+### Solicitud de cuenta
+
+![Pantalla para solicitar una cuenta](screenshots/register.png)
+
+### Panel del ERP
 
 ![Panel de módulos del ERP](screenshots/dashboard.png)
+
+### Punto de venta
+
+![Pantalla del punto de venta](screenshots/pos.png)
+
+### Inventario
+
+![Pantalla de inventario y movimientos](screenshots/inventory.png)
 
 Las capturas muestran la interfaz de demostración; no contienen datos reales.
 
